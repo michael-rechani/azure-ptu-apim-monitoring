@@ -31,16 +31,40 @@ for billing or capacity decisions.
 
 ![Estimated PTU allocation by APIM subscription: a table with the measured deployment total, estimated average PTU, Deployment PTUs, Avg % of capacity and Share of usage per subscription, plus a stacked hourly chart](docs/images/workbook-hourly-allocation.png)
 
-[Quick start](#quick-start) · [What it shows](#what-it-shows) · [How the estimate works](#how-the-estimate-works) · [Reading the numbers](#reading-the-numbers) · [Screenshots](#screenshots) · [Limitations](#limitations) · [Setup guide](docs/setup.md)
+[Prerequisites](#prerequisites) · [Quick start](#quick-start) · [What it shows](#what-it-shows) · [How the estimate works](#how-the-estimate-works) · [Reading the numbers](#reading-the-numbers) · [Screenshots](#screenshots) · [Limitations](#limitations) · [Setup guide](docs/setup.md)
+
+## Prerequisites
+
+The workbook reads data that Azure and APIM already produce. It does not set
+any of that up, so you need this in place first:
+
+- **A PTU deployment.** An Azure OpenAI or Microsoft Foundry resource with at
+  least one provisioned-throughput deployment that reports the
+  `Provisioned-managed Utilization V2` metric.
+- **APIM in front of it.** One or more API Management instances that route
+  inference calls to that deployment. Clients need to call through APIM with
+  APIM subscription keys, because that is how usage is attributed. Calls with no
+  subscription show up as `<no subscription>`. Calls made straight to the model
+  endpoint never reach APIM, so they land in `(unattributed)`.
+- **APIM logs in Log Analytics.** Gateway logs and generative AI gateway (LLM)
+  logs sent to the same workspace, using the resource-specific tables, with
+  LLM logging on for each API and 100% sampling. The LLM log is what records
+  token counts. Prompt and completion text is not needed.
+- **A backend the workbook can map.** The backend URL contains the deployment
+  name (`/deployments/<name>`), or the LLM log records the deployment or model
+  name.
+- **Access.** Reader on the APIM instances and model resources, Log Analytics
+  Reader on the workspace, and permission to save a workbook in a resource
+  group (Monitoring Contributor, for example).
+
+The [setup guide](docs/setup.md) shows how to check each one.
 
 ## Quick start
 
-1. **Check the prerequisites** in the [setup guide](docs/setup.md): APIM
-   gateway and LLM logs going to Log Analytics at 100% sampling, the
-   `Provisioned-managed Utilization V2` metric on your deployments, and
-   Monitoring Contributor (or similar) to save a workbook. If APIM logging is
-   not on yet, the guide has an [optional Bicep template](deploy/enable-apim-logging.bicep)
-   and [Terraform configuration](deploy/terraform) that turn it on.
+1. **Turn on APIM logging if it isn't already.** The [setup guide](docs/setup.md)
+   covers it in the portal and also has an
+   [optional Bicep template](deploy/enable-apim-logging.bicep) and
+   [Terraform configuration](deploy/terraform) that apply the same settings.
 2. **Deploy the workbook** with the Deploy to Azure button above. It creates one
    `Microsoft.Insights/workbooks` resource, named `PTU usage by APIM subscription (v1.2.2)`,
    and does not touch your APIM, Azure OpenAI, or Foundry resources. Each

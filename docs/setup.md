@@ -10,7 +10,9 @@ You need an Azure sign-in and the names of the APIM instance(s), Log Analytics
 workspace, and Azure OpenAI or Foundry resource(s) to view. You pick them in
 the portal, so you do not type resource IDs or download files (unless you paste
 the workbook manually in step 3). The only scripts are the optional ones in
-step 1 that turn on APIM logging.
+step 1 that turn on APIM logging. The README lists the
+[prerequisites](../README.md#prerequisites) that must already exist, such as
+APIM in front of the deployment and clients using APIM subscriptions.
 
 Ask your Azure administrator to confirm that you have:
 
