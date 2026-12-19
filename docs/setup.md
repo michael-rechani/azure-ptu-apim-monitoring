@@ -42,27 +42,36 @@ change existing settings without the administrator's approval. If the required
 categories are unavailable, ask the administrator to check APIM support.
 Logs can take time to appear.
 
-### Optional: apply the same settings with Bicep
+### Optional: apply the same settings with Bicep or Terraform
 
-[`deploy/enable-apim-logging.bicep`](../deploy/enable-apim-logging.bicep) makes
-the same changes as steps 1 to 3. It is separate from the workbook, which
-stays read-only. The template was compiled and passed Azure's template
-validation, but it has not been deployed against a live APIM instance, so
-review it and try it outside production first.
+[`deploy/enable-apim-logging.bicep`](../deploy/enable-apim-logging.bicep) and
+the [Terraform configuration](../deploy/terraform) make the same changes as
+steps 1 to 3. They are separate from the workbook, which stays read-only. Both
+were checked offline (Bicep compiled and passed Azure's template validation;
+Terraform passed `validate` and a `plan`), but neither has been applied to a
+live APIM instance, so review them and try them outside production first.
 
-Before running it, check what already exists:
+Before running either one, check what already exists:
 
 ```bash
 az monitor diagnostic-settings list --resource <apim-resource-id> -o table
 ```
 
 - Azure rejects a second diagnostic setting that sends the same log category to
-  the same workspace. If one already does, add `createDiagnosticSetting=false`.
-- The template replaces the `azuremonitor` diagnostic on the target API (or on
+  the same workspace. If one already does, set `createDiagnosticSetting=false`
+  (Bicep) or `create_diagnostic_setting = false` (Terraform).
+- Bicep replaces the `azuremonitor` diagnostic on the target API (or on
   **All APIs**), including any sampling or verbosity overrides you set there.
-- If `apiNames` is empty, the template sets the **All APIs** diagnostic. APIs
-  with their own `azuremonitor` diagnostic override it, so list those APIs in
-  `apiNames` instead.
+  Terraform will stop and ask you to import an `azuremonitor` diagnostic that
+  already exists.
+- With no API names, the template sets the **All APIs** diagnostic. APIs with
+  their own `azuremonitor` diagnostic override it, so list those APIs
+  instead.
+
+Both set 100% sampling and token usage logging, and leave prompt and
+completion text off.
+
+**Bicep**
 
 ```bash
 az deployment group create \
@@ -73,9 +82,23 @@ az deployment group create \
 ```
 
 To target specific APIs, pass `apiNames='["<api-name-1>","<api-name-2>"]'`
-(Bash). In PowerShell, use a parameters file for the array. The template sets
-100% sampling and token usage logging, and leaves prompt and completion text
-off.
+(Bash). In PowerShell, use a parameters file for the array.
+
+**Terraform**
+
+```bash
+cd deploy/terraform
+cp terraform.tfvars.example terraform.tfvars   # then fill in the resource IDs
+terraform init
+terraform plan
+terraform apply
+```
+
+Set `api_names = ["<api-name-1>", "<api-name-2>"]` in `terraform.tfvars` to
+target specific APIs. Terraform signs in with your Azure CLI session (`az
+login`) or the usual `ARM_*` environment variables. It uses the AzAPI
+provider because the AzureRM provider's APIM diagnostic resources do not expose
+the LLM logging setting.
 
 ### Confirm the logs are arriving
 

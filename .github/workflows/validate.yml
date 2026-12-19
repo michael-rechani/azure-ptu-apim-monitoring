@@ -37,6 +37,15 @@ jobs:
       - name: Logging template compiles
         run: az bicep build --file deploy/enable-apim-logging.bicep --stdout > /dev/null
 
+      - uses: hashicorp/setup-terraform@v4
+
+      - name: Terraform configuration is valid
+        working-directory: deploy/terraform
+        run: |
+          terraform fmt -check -diff
+          terraform init -backend=false -input=false
+          terraform validate
+
       - name: No unexpected binary or data files
         run: |
           bad=$(git ls-files | grep -Ei '\.(png|jpe?g|gif|zip|csv|xlsx|har|log)$' | grep -v '^docs/images/' || true)

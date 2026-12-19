@@ -1,0 +1,9 @@
+apim_resource_id      = "/subscriptions/<subscription-id>/resourceGroups/<apim-resource-group>/providers/Microsoft.ApiManagement/service/<apim-name>"
+workspace_resource_id = "/subscriptions/<subscription-id>/resourceGroups/<workspace-resource-group>/providers/Microsoft.OperationalInsights/workspaces/<workspace-name>"
+
+# Leave empty to apply to all APIs, or list the APIs that send model traffic.
+# api_names = ["<api-name-1>", "<api-name-2>"]
+
+# Set to false if a diagnostic setting already sends GatewayLogs and
+# GatewayLlmLogs to this workspace.
+# create_diagnostic_setting = false

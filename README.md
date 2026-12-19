@@ -106,7 +106,7 @@ Compares each subscription's estimated peak per-minute PTU against its billed PT
 
 ## Quick start
 
-1. **Check prerequisites** in the [setup guide](docs/setup.md) (APIM gateway + LLM diagnostic logs at 100% sampling, `Provisioned-managed Utilization V2` metric, and read access + Monitoring Contributor to save). If APIM logging is not on yet, the guide also has an [optional Bicep template](deploy/enable-apim-logging.bicep) that enables it.
+1. **Check prerequisites** in the [setup guide](docs/setup.md) (APIM gateway + LLM diagnostic logs at 100% sampling, `Provisioned-managed Utilization V2` metric, and read access + Monitoring Contributor to save). If APIM logging is not on yet, the guide also has an [optional Bicep template](deploy/enable-apim-logging.bicep) and [Terraform configuration](deploy/terraform) that enable it.
 2. **Deploy the workbook** using the **Deploy to Azure** button at the top of this page. Saving creates only the `Microsoft.Insights/workbooks` resource (`PTU usage by APIM subscription (v1.2.2)`) and does not touch APIM, Azure OpenAI, or Foundry resources; each release uses a versioned name so older copies stay intact, and redeploying the same version updates that copy.
    - *Manual paste option:* Import [`workbooks/PTU-usage-by-APIM-subscription.workbook.json`](https://github.com/michael-rechani/azure-ptu-apim-monitoring/blob/v1.2.2/workbooks/PTU-usage-by-APIM-subscription.workbook.json) in **Azure portal > Monitor > Workbooks > + New > Advanced editor** and save.
 3. **Open and select resources:** pick your Log Analytics workspace, Azure OpenAI / Foundry resources, APIM instances, and time range, then inspect **Data check** before sharing numbers.
@@ -138,7 +138,7 @@ tokens.
 | Path | Contents |
 | --- | --- |
 | `workbooks/` | Source Azure Monitor Workbook JSON (`PTU-usage-by-APIM-subscription.workbook.json`) |
-| `deploy/` | Generated ARM template (`azuredeploy.json`) used by **Deploy to Azure**, and an optional Bicep template (`enable-apim-logging.bicep`) that turns on the APIM logging the workbook reads |
+| `deploy/` | Generated ARM template (`azuredeploy.json`) used by **Deploy to Azure**, plus optional Bicep (`enable-apim-logging.bicep`) and Terraform (`terraform/`) that turn on the APIM logging the workbook reads |
 | `tools/` | `build_arm_template.py` script that rebuilds `deploy/azuredeploy.json` from the workbook |
 | `docs/` | [Setup & validation guide](docs/setup.md) and [architecture diagram pipeline](docs/images/README.md) |
 

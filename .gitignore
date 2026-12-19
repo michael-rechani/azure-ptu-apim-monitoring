@@ -20,3 +20,10 @@ __pycache__/
 *.pyc
 .vscode/
 .idea/
+
+# Terraform
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+terraform.tfvars
