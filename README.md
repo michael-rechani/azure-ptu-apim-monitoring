@@ -15,13 +15,11 @@ PTU use per APIM subscription.
 
 [![Deploy to Azure](https://aka.ms/deploytoazurebutton)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2Fmichael-rechani%2Fazure-foundry-apim-monitoring%2Fv1.2.2%2Fdeploy%2Fazuredeploy.json)
 
-[Setup guide](docs/setup.md) · [Architecture](#high-level-monitoring-architecture) · [Screenshots](#see-it-in-action) · [How to read the numbers](#how-to-read-the-numbers) · [Quick start](#quick-start) · [Limitations](#important-limitations)
+[Setup guide](docs/setup.md) · [Architecture](#high-level-monitoring-architecture) · [How to read the numbers](#how-to-read-the-numbers) · [Quick start](#quick-start) · [Limitations](#important-limitations)
 
 > **Note:** Subscription PTU figures are **token-share estimates**, not a
 > billing report. Validate results in your environment before operational or
 > financial use.
-
-![Estimated PTU allocation by APIM subscription: a table with the measured deployment total, estimated average PTU, Deployment PTUs, Avg % of capacity and Share of usage per subscription, plus a stacked hourly chart](docs/images/workbook-hourly-allocation.png)
 
 ## What the workbook shows
 
@@ -65,45 +63,6 @@ Entra ID Reader permissions:
 4. **Live KQL token-share queries:** The **Azure Monitor Workbook** queries Log Analytics to compute each APIM subscription's share of logged tokens per deployment and time bucket.
 5. **Live platform metric reads:** The Workbook reads `Provisioned-managed Utilization V2` via ARM (`PT1H` for Sections 1–2; `PT1M` for Sections 3–4) and allocates measured deployment utilization by logged token share.
 6. **Dynamic discovery & RBAC:** **Azure Resource Graph & ARM** discover workspaces, APIM instances, model accounts, and deployment `sku.capacity` live under the viewer's **Microsoft Entra ID** Reader access.
-
-## See it in action
-
-### 1. PTU deployments & utilization (full time range)
-
-Summarizes every selected PTU deployment over the full **Time range** (`PT1H`)
-— measured average/peak utilization %, average PTU in use, PTU-hours used vs.
-capacity, calls, and tokens. Use the **PTU deployment** dropdown to filter
-Sections 2–3.
-
-![Section 1 showing Azure Portal Workbook parameters, PTU deployment summary table with PTU-hours and utilization bars, and average vs. peak utilization over 30 days](docs/images/workbook-ptu-deployments-monitoring.png)
-
-<details>
-<summary><strong>View Section 2 — Hourly allocation by APIM subscription (full time range)</strong></summary>
-
-Breaks down the selected deployment(s) by APIM subscription across the full **Time range** at hourly grain — with a `(deployment total, measured)` top row, **Estimated avg PTU** alongside **Deployment PTUs**, **Avg % of capacity**, **Share of usage %**, **Peak hourly PTU (est.)**, estimated PTU-hours, calls, and tokens. Notice how `sub-a` leads over 30 days while the rightmost 24-hour slice (examined at 1-minute grain in Section 3) has a different short-term leader.
-
-![Section 2 showing full-range 30-day subscription totals table with measured total row, Deployment PTUs, Avg % of capacity, and Share of usage %, plus stacked hourly PTU allocation chart with the rightmost 24-hour window highlighted](docs/images/workbook-hourly-allocation.png)
-
-</details>
-
-### 3. Who is using each PTU deployment (per-minute — last 24h)
-
-Zooms in at 1-minute grain (`PT1M`) over the last **Per-minute window (hours)**
-(default 24) for a shared deployment — showing each subscription's average and
-peak per-minute PTU right next to **Deployment PTUs**, **Peak % of capacity**,
-and **Share of usage %**, below the measured deployment total row and above the
-stacked headroom chart.
-
-![Section 3 showing the per-minute time-window callout, per-subscription peak PTUs against Deployment PTUs with Peak % of capacity and Share of usage %, and a stacked per-minute chart with unused capacity headroom](docs/images/workbook-who-uses-deployment.png)
-
-<details>
-<summary><strong>View Section 4 — Billed PTUs vs. peak per-minute (last 24h)</strong></summary>
-
-Compares each subscription's estimated peak per-minute PTU against its billed PTU allocation (**Default billed PTUs** plus per-subscription overrides), highlighting **Over**, **OK**, and **Under** status, minutes over billed, headroom (`billed - peak`), and dashed billed reference lines with shaded overage bursts.
-
-![Section 4 showing billed PTU parameters, Over/OK/Under status comparison table, and per-minute chart with dashed billed flat lines and shaded overage peak](docs/images/workbook-billed-vs-peak.png)
-
-</details>
 
 ## Quick start
 
