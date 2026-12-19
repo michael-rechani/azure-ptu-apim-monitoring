@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security issue privately
+    url: https://github.com/michael-rechani/azure-foundry-apim-monitoring/security/advisories/new
+    about: Use private vulnerability reporting for security issues instead of a public issue.

@@ -9,6 +9,10 @@ Native Azure Monitor Workbooks for understanding **Azure OpenAI** and
 **Azure API Management (APIM)** traffic — with no Azure Functions, Event Hubs,
 metric exporters, or custom Log Analytics tables.
 
+Azure reports PTU utilization per deployment, not per client, while APIM knows
+which subscription made each call. The workbook connects the two to **estimate**
+PTU use per APIM subscription.
+
 [![Deploy to Azure](https://aka.ms/deploytoazurebutton)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2Fmichael-rechani%2Fazure-foundry-apim-monitoring%2Fv1.2.2%2Fdeploy%2Fazuredeploy.json)
 
 [Setup guide](docs/setup.md) · [Architecture](#high-level-monitoring-architecture) · [Screenshots](#see-it-in-action) · [How to read the numbers](#how-to-read-the-numbers) · [Quick start](#quick-start) · [Limitations](#important-limitations)
@@ -16,6 +20,8 @@ metric exporters, or custom Log Analytics tables.
 > **Note:** Subscription PTU figures are **token-share estimates**, not a
 > billing report. Validate results in your environment before operational or
 > financial use.
+
+![Estimated PTU allocation by APIM subscription: a table with the measured deployment total, estimated average PTU, Deployment PTUs, Avg % of capacity and Share of usage per subscription, plus a stacked hourly chart](docs/images/workbook-hourly-allocation.png)
 
 ## What the workbook shows
 
@@ -37,6 +43,7 @@ for prerequisites and upgrades.
 
 - **Reading "X of Y PTUs":** Sections 2 and 3 place each subscription's estimated PTU (`Estimated avg PTU` in Section 2; `Peak per-minute PTU (est.)` in Section 3) right next to **Deployment PTUs** (provisioned capacity) and a **`(deployment total, measured)`** top row, with the selected deployment's capacity shown in the **PTU deployment** picker and section headers.
 - **`% of capacity` vs. `Share of usage %`:** `Avg % of capacity` (Section 2) and `Peak % of capacity` (Section 3) divide a subscription's estimated PTUs by **Deployment PTUs** (provisioned capacity). `Share of usage %` divides by **total PTUs actually consumed** (summing to 100% with `(unattributed)`) — not raw PTU counts.
+- **`(unattributed)`:** PTU that Azure measured in an hour or minute where APIM logged no tokens for that deployment, so there was nothing to split it across. It is not a client, and it does not by itself prove traffic bypassed APIM. Common causes are calls made directly to the model endpoint, long or streaming requests that APIM logs in a later minute, and APIM instances or workspaces that are not selected. **Data check** counts the minutes in the per-minute window that had PTU in use but no APIM tokens.
 - **Average vs. burst peaks:** A subscription can average under 1 PTU over 30 days while spiking much higher during a single busy minute.
 - **Full range vs. last 24h:** Sections 1–2 cover the full selected **Time range** at hourly grain; Sections 3–4 default to the **last 24 hours** at 1-minute grain so queries stay within Azure Monitor payload and chart limits. Because the windows differ, the 30-day leader in Section 2 can differ from the 24-hour leader in Section 3. To inspect an earlier day at 1-minute grain, set **Time range** to a **Custom** 24-hour window and leave **Per-minute window (hours)** at `24`.
 

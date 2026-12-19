@@ -217,6 +217,14 @@ received.
 - **Rows show `<unobserved deployment>`.** The LLM log had a model call
   without a deployment or matching model name. LLM log rows with no
   deployment, model, or tokens (for example speech or file APIs) are ignored.
+- **`(unattributed)` is higher than expected.** It is PTU that Azure measured
+  in an hour or minute where APIM logged no tokens for that deployment. It is
+  not a client, and it does not by itself mean traffic bypassed APIM. Look for
+  calls made directly to the model endpoint, long or streaming requests that
+  APIM logs in a later minute, and APIM instances or workspaces you did not
+  select. In **Data check**, review **Minutes with PTU in use but no APIM
+  tokens**. To see when it happens, set **Time range** to a **Custom** 24-hour
+  window around a busy day.
 - **`E_QUERY_RESULT_SET_TOO_LARGE` (64 MB) or `Request entity too large`.**
   Shorten the **Time range** (for example 24 hours), or select fewer accounts,
   then re-run. A coarser **Time grain** may reduce some intermediate results,
