@@ -3,7 +3,7 @@
 ## Reporting a vulnerability
 
 Please report security issues privately using
-[GitHub private vulnerability reporting](https://github.com/michael-rechani/azure-foundry-apim-monitoring/security/advisories/new)
+[GitHub private vulnerability reporting](https://github.com/michael-rechani/azure-ptu-apim-monitoring/security/advisories/new)
 instead of opening a public issue.
 
 ## Scope

@@ -1,7 +1,7 @@
-# Azure Foundry and APIM Monitoring
+# Azure PTU and APIM Monitoring
 
-[![Release](https://img.shields.io/github/v/release/michael-rechani/azure-foundry-apim-monitoring?label=release)](https://github.com/michael-rechani/azure-foundry-apim-monitoring/releases/latest)
-[![Validate](https://github.com/michael-rechani/azure-foundry-apim-monitoring/actions/workflows/validate.yml/badge.svg)](https://github.com/michael-rechani/azure-foundry-apim-monitoring/actions/workflows/validate.yml)
+[![Release](https://img.shields.io/github/v/release/michael-rechani/azure-ptu-apim-monitoring?label=release)](https://github.com/michael-rechani/azure-ptu-apim-monitoring/releases/latest)
+[![Validate](https://github.com/michael-rechani/azure-ptu-apim-monitoring/actions/workflows/validate.yml/badge.svg)](https://github.com/michael-rechani/azure-ptu-apim-monitoring/actions/workflows/validate.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 Native Azure Monitor Workbooks for understanding **Azure OpenAI** and
@@ -12,7 +12,7 @@ Azure reports PTU utilization per deployment, not per client, while APIM knows
 which subscription made each call. The workbook connects the two to **estimate**
 PTU use per APIM subscription.
 
-[![Deploy to Azure](https://aka.ms/deploytoazurebutton)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2Fmichael-rechani%2Fazure-foundry-apim-monitoring%2Fv1.2.2%2Fdeploy%2Fazuredeploy.json)
+[![Deploy to Azure](https://aka.ms/deploytoazurebutton)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2Fmichael-rechani%2Fazure-ptu-apim-monitoring%2Fv1.2.2%2Fdeploy%2Fazuredeploy.json)
 
 [Setup guide](docs/setup.md) · [Architecture](#high-level-monitoring-architecture) · [Screenshots](#see-it-in-action) · [How to read the numbers](#how-to-read-the-numbers) · [Quick start](#quick-start) · [Limitations](#important-limitations)
 
@@ -24,7 +24,7 @@ PTU use per APIM subscription.
 
 ## What the workbook shows
 
-**PTU usage by APIM subscription** ([v1.2.2](https://github.com/michael-rechani/azure-foundry-apim-monitoring/releases/tag/v1.2.2) · [all releases](https://github.com/michael-rechani/azure-foundry-apim-monitoring/releases)) connects your model deployments to APIM subscriptions across four sections:
+**PTU usage by APIM subscription** ([v1.2.2](https://github.com/michael-rechani/azure-ptu-apim-monitoring/releases/tag/v1.2.2) · [all releases](https://github.com/michael-rechani/azure-ptu-apim-monitoring/releases)) connects your model deployments to APIM subscriptions across four sections:
 
 | Section | Question answered | Time window & grain | Measured vs. estimated |
 | --- | --- | --- | --- |
@@ -108,10 +108,10 @@ Compares each subscription's estimated peak per-minute PTU against its billed PT
 
 1. **Check prerequisites** in the [setup guide](docs/setup.md) (APIM gateway + LLM diagnostic logs at 100% sampling, `Provisioned-managed Utilization V2` metric, and read access + Monitoring Contributor to save).
 2. **Deploy the workbook** using the **Deploy to Azure** button at the top of this page. Saving creates only the `Microsoft.Insights/workbooks` resource (`PTU usage by APIM subscription (v1.2.2)`) and does not touch APIM, Azure OpenAI, or Foundry resources; each release uses a versioned name so older copies stay intact, and redeploying the same version updates that copy.
-   - *Manual paste option:* Import [`workbooks/PTU-usage-by-APIM-subscription.workbook.json`](https://github.com/michael-rechani/azure-foundry-apim-monitoring/blob/v1.2.2/workbooks/PTU-usage-by-APIM-subscription.workbook.json) in **Azure portal > Monitor > Workbooks > + New > Advanced editor** and save.
+   - *Manual paste option:* Import [`workbooks/PTU-usage-by-APIM-subscription.workbook.json`](https://github.com/michael-rechani/azure-ptu-apim-monitoring/blob/v1.2.2/workbooks/PTU-usage-by-APIM-subscription.workbook.json) in **Azure portal > Monitor > Workbooks > + New > Advanced editor** and save.
 3. **Open and select resources:** pick your Log Analytics workspace, Azure OpenAI / Foundry resources, APIM instances, and time range, then inspect **Data check** before sharing numbers.
 
-**Upgrading from an earlier version:** If APIM logging and the PTU metric are already set up, skip the prerequisite checks and use the [Deploy to Azure (v1.2.2)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2Fmichael-rechani%2Fazure-foundry-apim-monitoring%2Fv1.2.2%2Fdeploy%2Fazuredeploy.json) link (or re-import the JSON above). Once you have verified the new copy, you can remove the older saved workbook from **Monitor > Workbooks**.
+**Upgrading from an earlier version:** If APIM logging and the PTU metric are already set up, skip the prerequisite checks and use the [Deploy to Azure (v1.2.2)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2Fmichael-rechani%2Fazure-ptu-apim-monitoring%2Fv1.2.2%2Fdeploy%2Fazuredeploy.json) link (or re-import the JSON above). Once you have verified the new copy, you can remove the older saved workbook from **Monitor > Workbooks**.
 
 ## How the estimate works
 
@@ -146,4 +146,4 @@ tokens.
 
 - **Read-only:** The workbook only reads Azure Monitor metrics and Log Analytics logs.
 - **Contributing & releases:** See [CONTRIBUTING.md](CONTRIBUTING.md) for workbook edits, ARM template builds, SVG compilation, and release steps.
-- **Support & license:** Community project, not a Microsoft-supported product. Report issues or suggest changes via [GitHub Issues](https://github.com/michael-rechani/azure-foundry-apim-monitoring/issues). Released under the [MIT License](LICENSE).
+- **Support & license:** Community project, not a Microsoft-supported product. Report issues or suggest changes via [GitHub Issues](https://github.com/michael-rechani/azure-ptu-apim-monitoring/issues). Released under the [MIT License](LICENSE).

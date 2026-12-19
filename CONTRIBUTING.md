@@ -1,6 +1,6 @@
 # Contributing & Releases
 
-Thanks for helping improve **Azure Foundry and APIM Monitoring**.
+Thanks for helping improve **Azure PTU and APIM Monitoring**.
 
 ## Editing the workbook
 
