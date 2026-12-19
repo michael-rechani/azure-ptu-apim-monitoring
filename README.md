@@ -6,8 +6,7 @@
 
 Native Azure Monitor Workbooks for understanding **Azure OpenAI** and
 **Microsoft Foundry** Provisioned Throughput (PTU) utilization alongside
-**Azure API Management (APIM)** traffic — with no Azure Functions, Event Hubs,
-metric exporters, or custom Log Analytics tables.
+**Azure API Management (APIM)** traffic.
 
 Azure reports PTU utilization per deployment, not per client, while APIM knows
 which subscription made each call. The workbook connects the two to **estimate**
