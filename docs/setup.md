@@ -10,7 +10,8 @@ the workbook connect.
 **You need:** an Azure sign-in and the names of the APIM instance(s), Log
 Analytics workspace, and Azure OpenAI or Foundry resource(s) to view. You
 select those resources in the portal; you do not need to type resource IDs,
-download files (unless pasting manually in step 3), or run a script.
+download files (unless pasting manually in step 3), or run a script. The
+only script is the optional Bicep template in step 1.
 
 Ask your Azure administrator to confirm that you have:
 
@@ -40,6 +41,62 @@ These settings change logging and can increase Azure Monitor costs. Do not
 change existing settings without the administrator's approval. If the required
 categories are unavailable, ask the administrator to check APIM support.
 Logs can take time to appear.
+
+### Optional: apply the same settings with Bicep
+
+[`deploy/enable-apim-logging.bicep`](../deploy/enable-apim-logging.bicep) makes
+the same changes as steps 1 to 3. It is separate from the workbook, which
+stays read-only. The template was compiled and passed Azure's template
+validation, but it has not been deployed against a live APIM instance, so
+review it and try it outside production first.
+
+Before running it, check what already exists:
+
+```bash
+az monitor diagnostic-settings list --resource <apim-resource-id> -o table
+```
+
+- Azure rejects a second diagnostic setting that sends the same log category to
+  the same workspace. If one already does, add `createDiagnosticSetting=false`.
+- The template replaces the `azuremonitor` diagnostic on the target API (or on
+  **All APIs**), including any sampling or verbosity overrides you set there.
+- If `apiNames` is empty, the template sets the **All APIs** diagnostic. APIs
+  with their own `azuremonitor` diagnostic override it, so list those APIs in
+  `apiNames` instead.
+
+```bash
+az deployment group create \
+  --resource-group <apim-resource-group> \
+  --template-file deploy/enable-apim-logging.bicep \
+  --parameters apimName=<apim-name> \
+               workspaceResourceId=<log-analytics-workspace-resource-id>
+```
+
+To target specific APIs, pass `apiNames='["<api-name-1>","<api-name-2>"]'`
+(Bash). In PowerShell, use a parameters file for the array. The template sets
+100% sampling and token usage logging, and leaves prompt and completion text
+off.
+
+### Confirm the logs are arriving
+
+Run these in the workspace's **Logs** blade, one at a time, after sending some
+model traffic through APIM:
+
+```kusto
+ApiManagementGatewayLogs
+| where TimeGenerated > ago(1h)
+| summarize Requests = count(), Latest = max(TimeGenerated)
+```
+
+```kusto
+ApiManagementGatewayLlmLog
+| where TimeGenerated > ago(1h)
+| summarize Requests = count(), Latest = max(TimeGenerated)
+```
+
+Both should return rows. A new workspace can take up to two hours to start
+receiving data; an existing one usually takes about 15 minutes. If only the
+first query returns rows, recheck the per-API **Log LLM messages** setting.
 
 ## 2. Check the deployment PTU metric
 

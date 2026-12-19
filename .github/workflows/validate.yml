@@ -34,6 +34,9 @@ jobs:
               sys.exit('deploy/azuredeploy.json is out of date. Run: python tools/build_arm_template.py')
           PY
 
+      - name: Logging template compiles
+        run: az bicep build --file deploy/enable-apim-logging.bicep --stdout > /dev/null
+
       - name: No unexpected binary or data files
         run: |
           bad=$(git ls-files | grep -Ei '\.(png|jpe?g|gif|zip|csv|xlsx|har|log)$' | grep -v '^docs/images/' || true)
