@@ -1,6 +1,6 @@
 # Architecture Diagrams & Visual Assets
 
-This folder contains the repository's native Azure monitoring architecture diagrams (with official Microsoft Azure Architecture Icons).
+This folder contains the repository's native Azure monitoring architecture diagrams (with official Microsoft Azure Architecture Icons) and workbook screenshots.
 
 ## Diagram files
 
@@ -11,6 +11,10 @@ This folder contains the repository's native Azure monitoring architecture diagr
 | `azure-monitoring-architecture-dark.svg` | Compiled, self-contained **dark-mode** SVG (generated automatically for GitHub dark theme) |
 | `build-architecture.ps1` | Compiler script that inlines official Azure icons and generates light + dark SVG outputs |
 | `azure-icons/*.svg` | Unmodified official [Microsoft Azure Architecture Icons](https://learn.microsoft.com/azure/architecture/icons/) (V25) |
+| `workbook-ptu-deployments-monitoring.png` | Section 1 — PTU deployments & utilization |
+| `workbook-hourly-allocation.png` | Section 2 — Hourly allocation by APIM subscription |
+| `workbook-who-uses-deployment.png` | Section 3 — Per-minute deployment use & headroom |
+| `workbook-billed-vs-peak.png` | Section 4 — Billed PTUs vs. peak per-minute |
 
 ## Rebuilding the architecture SVGs
 
@@ -27,4 +31,4 @@ The build script:
 
 ## Icon sourcing & usage
 
-Icons under `docs/images/azure-icons/` are unmodified SVGs from the official Microsoft Azure Architecture Icons pack (V25) and are embedded purely to depict native Azure services in architecture diagrams.
+Icons under `docs/images/azure-icons/` are unmodified SVGs from the official Microsoft Azure Architecture Icons pack (V25) and are embedded purely to depict native Azure services in architecture diagrams. Workbook screenshots never contain customer data.
