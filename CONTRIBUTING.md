@@ -2,8 +2,6 @@
 
 Thanks for helping improve **Azure Foundry and APIM Monitoring**.
 
-> **Public repository rule:** Never commit or attach customer names, tenant or subscription IDs, APIM keys, real hostnames, or screenshots from a live environment. Use generic placeholders (`example-foundry-eastus`, `sub-a`–`sub-d`). See [SECURITY.md](SECURITY.md).
-
 ## Editing the workbook
 
 1. Make changes in `workbooks/PTU-usage-by-APIM-subscription.workbook.json`.

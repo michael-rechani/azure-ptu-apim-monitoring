@@ -144,6 +144,6 @@ tokens.
 
 ## Data handling, contributing, and license
 
-- **Read-only & public-safe:** The workbook only reads Azure Monitor metrics and Log Analytics logs. Never commit or post customer data, IDs, keys, or real screenshots — see [SECURITY.md](SECURITY.md).
+- **Read-only:** The workbook only reads Azure Monitor metrics and Log Analytics logs.
 - **Contributing & releases:** See [CONTRIBUTING.md](CONTRIBUTING.md) for workbook edits, ARM template builds, SVG compilation, and release steps.
 - **Support & license:** Community project, not a Microsoft-supported product. Report issues or suggest changes via [GitHub Issues](https://github.com/michael-rechani/azure-foundry-apim-monitoring/issues). Released under the [MIT License](LICENSE).

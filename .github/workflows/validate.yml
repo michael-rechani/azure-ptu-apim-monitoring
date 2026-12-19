@@ -37,4 +37,4 @@ jobs:
       - name: No unexpected binary or data files
         run: |
           bad=$(git ls-files | grep -Ei '\.(png|jpe?g|gif|zip|csv|xlsx|har|log)$' | grep -v '^docs/images/' || true)
-          if [ -n "$bad" ]; then echo "Unexpected files (possible customer data):"; echo "$bad"; exit 1; fi
+          if [ -n "$bad" ]; then echo "Unexpected binary or data files outside docs/images/:"; echo "$bad"; exit 1; fi

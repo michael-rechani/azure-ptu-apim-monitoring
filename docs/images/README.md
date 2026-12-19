@@ -31,4 +31,4 @@ The build script:
 
 ## Icon sourcing & usage
 
-Icons under `docs/images/azure-icons/` are unmodified SVGs from the official Microsoft Azure Architecture Icons pack (V25) and are embedded purely to depict native Azure services in architecture diagrams. Workbook screenshots never contain customer data.
+Icons under `docs/images/azure-icons/` are unmodified SVGs from the official Microsoft Azure Architecture Icons pack (V25) and are embedded purely to depict native Azure services in architecture diagrams.
