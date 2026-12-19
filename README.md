@@ -42,14 +42,16 @@ any of that up, so you need this in place first:
   least one provisioned-throughput deployment that reports the
   `Provisioned-managed Utilization V2` metric.
 - **APIM in front of it.** One or more API Management instances that route
-  inference calls to that deployment. Clients need to call through APIM with
+  inference calls to that deployment. The Consumption tier doesn't support
+  resource logs, so it won't work. Clients need to call through APIM with
   APIM subscription keys, because that is how usage is attributed. Calls with no
   subscription show up as `<no subscription>`. Calls made straight to the model
   endpoint never reach APIM, so they land in `(unattributed)`.
 - **APIM logs in Log Analytics.** Gateway logs and generative AI gateway (LLM)
   logs sent to the same workspace, using the resource-specific tables, with
   LLM logging on for each API and 100% sampling. The LLM log is what records
-  token counts. Prompt and completion text is not needed.
+  token counts. Prompt and completion text is not needed. Microsoft documents
+  the LLM log for language model APIs, such as a Foundry API imported into APIM.
 - **A backend the workbook can map.** The backend URL contains the deployment
   name (`/deployments/<name>`), or the LLM log records the deployment or model
   name.

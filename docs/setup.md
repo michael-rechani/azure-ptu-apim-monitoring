@@ -40,7 +40,8 @@ ask your APIM administrator to set them up for every relevant APIM instance:
 
 These settings change logging and can increase Azure Monitor costs. Do not
 change existing settings without the administrator's approval. If the required
-categories are unavailable, ask the administrator to check APIM support.
+categories are unavailable, ask the administrator to check APIM support. The
+Consumption tier does not support resource logs.
 Logs can take time to appear.
 
 ### Optional: apply the same settings with Bicep or Terraform
