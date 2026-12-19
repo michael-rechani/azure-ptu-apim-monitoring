@@ -2,24 +2,23 @@
 
 This workbook shows the Azure OpenAI or Foundry resource and deployment behind
 each APIM subscription and estimates that subscription's share of PTU use.
-**Validate the results in your environment before operational or financial use.**
-See the [high-level monitoring architecture diagram](../README.md#high-level-monitoring-architecture)
-for an overview of how APIM logs, Azure Monitor metrics, Resource Graph, and
-the workbook connect.
+The [README](../README.md#how-the-estimate-works) explains how the estimate
+works. Validate the results in your environment before you use them for
+operational or financial decisions.
 
-**You need:** an Azure sign-in and the names of the APIM instance(s), Log
-Analytics workspace, and Azure OpenAI or Foundry resource(s) to view. You
-select those resources in the portal; you do not need to type resource IDs,
-download files (unless pasting manually in step 3), or run a script. The
-only script is the optional Bicep template in step 1.
+You need an Azure sign-in and the names of the APIM instance(s), Log Analytics
+workspace, and Azure OpenAI or Foundry resource(s) to view. You pick them in
+the portal, so you do not type resource IDs or download files (unless you paste
+the workbook manually in step 3). The only scripts are the optional ones in
+step 1 that turn on APIM logging.
 
 Ask your Azure administrator to confirm that you have:
 
-- **Log Analytics Reader** on the workspace and read access to each APIM
-  instance and model resource, including its deployments and metrics.
+- Log Analytics Reader on the workspace and read access to each APIM instance
+  and model resource, including its deployments and metrics.
 - Permission to save a workbook in the chosen resource group, such as
-  **Monitoring Contributor**. Other viewers need read access to the saved
-  workbook and the same underlying data.
+  Monitoring Contributor. Other viewers need read access to the saved workbook
+  and the same underlying data.
 
 ## 1. Check APIM logging
 
@@ -123,9 +122,9 @@ first query returns rows, recheck the per-API **Log LLM messages** setting.
 
 ## 2. Check the deployment PTU metric
 
-The workbook reads the existing Azure Monitor **metric** directly; it does not
-need Foundry diagnostic logs or a metric-export script. The deployment must
-expose this metric; do not assume every Foundry model or endpoint supports it.
+The workbook reads the existing Azure Monitor metric directly, so it needs no
+Foundry diagnostic setting. The deployment must expose this metric. Do not
+assume every Foundry model or endpoint supports it.
 
 1. In the Azure portal, open the Azure OpenAI or Foundry **resource** that hosts
    the PTU deployment. Go to **Monitoring** > **Metrics**.
@@ -137,8 +136,8 @@ expose this metric; do not assume every Foundry model or endpoint supports it.
 
 ## 3. Import and save the workbook
 
-**Easiest: one click.** Select
-[**Deploy to Azure (v1.2.2)**](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2Fmichael-rechani%2Fazure-ptu-apim-monitoring%2Fv1.2.2%2Fdeploy%2Fazuredeploy.json),
+The quickest way is to select
+[Deploy to Azure (v1.2.2)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2Fmichael-rechani%2Fazure-ptu-apim-monitoring%2Fv1.2.2%2Fdeploy%2Fazuredeploy.json),
 choose a subscription and resource group, then **Review + create > Create**.
 Open it from **Monitor** > **Workbooks**. Each release deploys a new workbook
 named "PTU usage by APIM subscription (vX.Y.Z)", so earlier versions and
@@ -146,12 +145,12 @@ copies you imported by hand are left untouched. Deploying the same version
 again to the same resource group updates that version's copy. To get a newer
 release later, use its deployment link.
 
-**Or paste it manually:**
+To paste it manually instead:
 
 1. Open
    [`PTU-usage-by-APIM-subscription.workbook.json`](https://github.com/michael-rechani/azure-ptu-apim-monitoring/blob/v1.2.2/workbooks/PTU-usage-by-APIM-subscription.workbook.json)
    on GitHub and select **Copy raw file**, or open it in a text editor and
-   copy **all** its contents.
+   copy all its contents.
 2. In the [Azure portal](https://portal.azure.com), open **Monitor** >
    **Workbooks** > **+ New**.
 3. Select **`</>` Advanced editor** and the **Gallery Template** tab. Replace
@@ -160,15 +159,14 @@ release later, use its deployment link.
    resource group, and location. The workbook is now available from
    **Monitor** > **Workbooks**.
 
-Saving creates a workbook resource. The workbook itself only **reads** the
-other resources; it does not create, change, or delete APIM, Azure OpenAI, or
-Foundry resources or deployments. There is no exporter, scheduled job, or custom
-table to install.
+Saving creates a workbook resource. The workbook itself only reads the other
+resources. It does not create, change, or delete APIM, Azure OpenAI, or Foundry
+resources or deployments.
 
-**Upgrading from an earlier version:** If APIM logging and the PTU metric are
-already working (steps 1–2), skip straight to the **Deploy to Azure (v1.2.2)**
-link above (or re-import the JSON). Once you have verified the new copy, you can
-remove the older saved workbook from **Monitor** > **Workbooks**.
+Upgrading from an earlier version: if APIM logging and the PTU metric already
+work (steps 1 and 2), go straight to the Deploy to Azure (v1.2.2) link above or
+re-import the JSON. Once you have verified the new copy, you can remove the
+older saved workbook from **Monitor** > **Workbooks**.
 
 ## 4. View the results
 
@@ -197,47 +195,38 @@ remove the older saved workbook from **Monitor** > **Workbooks**.
 
 ### Peak per-minute PTU and billed PTUs
 
-- **Reading "X of Y PTUs" (`% of capacity` vs. `Share of usage %`):** Sections
-  2 and 3 place each subscription's estimated PTU (`Estimated avg PTU` in
-  Section 2; `Peak per-minute PTU (est.)` in Section 3) right next to
-  **Deployment PTUs** (provisioned capacity) and a
-  **`(deployment total, measured)`** top row. `Avg % of capacity` (Section 2)
-  and `Peak % of capacity` (Section 3) divide estimated PTUs by **Deployment
-  PTUs**. `Share of usage %` divides by **total PTUs actually consumed**
-  (adding up to 100% with `(unattributed)`), not raw PTU counts.
-- **Section 2** covers the full selected **Time range** at hourly grain. In
-  **Subscription totals**, the first row is the measured deployment total; the
-  other rows show estimated average PTU, **Deployment PTUs**,
-  **Avg % of capacity**, **Share of usage %**, **Peak hourly PTU (est.)**,
-  PTU-hours, calls, and tokens.
-- **Peak per-minute PTU (est.)** (in **Sections 3 and 4**) is the highest
-  estimated PTU for the subscription in any single minute. Each minute's
-  measured deployment utilization (1-minute maximum of Provisioned-managed
-  Utilization V2 x PTU capacity) is split by that minute's share of logged
-  tokens. It is not an average, total, or hourly figure.
-- **Section 3** shows who uses the PTU deployment selected in section 2, over
-  the per-minute window (default last 24 hours of the selected range). The
-  first row is the measured deployment total. The other rows are estimates per
-  subscription: average PTU, peak per-minute PTU, **Deployment PTUs**,
-  **Peak % of capacity**, and **Share of usage %**. The chart stacks each
-  subscription's estimated PTUs per minute, and **Unused capacity** fills the
-  rest, so the top of the stack equals the deployment's PTUs. It follows the
-  **PTU deployment** selection.
-- In **Default billed PTUs (every client)**, enter the PTUs each client
-  purchased (for example `50`). Use **Billed PTU overrides per APIM
-  subscription** for exceptions, as comma-separated `subscription=PTUs` pairs
-  (for example `sub-a=100, sub-b=25`). The name is the APIM subscription
-  name shown in the table. The comparison (section 4) shows peak % of billed,
-  minutes and % of minutes over billed, headroom (billed - peak), and a status: **Over** when the peak
-  exceeds billed, **OK** when it is at least the **'Under' below** % of
-  billed (default 50), **Under** otherwise, and **n/a** when data is missing.
-  Unavailable values show `n/a`, never 0.
-- Sections 3 and 4 cover the last **Per-minute window (hours)** of the
-  selected range (default 24 hours) to stay within Azure Monitor's query-size
-  and chart point limits (1 MB Log Analytics query payload and 10,000 chart
-  points). To inspect per-minute peaks for an earlier day, set **Time range**
-  at the top to a **Custom** 24-hour window and leave **Per-minute window
-  (hours)** at `24`.
+- **Section 2** covers the full selected time range at hourly grain. In
+  `Subscription totals`, the first row is the measured deployment total. The
+  other rows show estimated average PTU, `Deployment PTUs`, `Avg % of capacity`,
+  `Share of usage %`, `Peak hourly PTU (est.)`, PTU-hours, calls, and tokens.
+  The README explains [how to read these columns](../README.md#reading-the-numbers).
+- **Peak per-minute PTU (est.)** (sections 3 and 4) is the highest estimated PTU
+  for the subscription in any single minute. Each minute's measured deployment
+  utilization (the 1-minute maximum of Provisioned-managed Utilization V2 × PTU
+  capacity) is split by that minute's share of logged tokens. It is not an
+  average, total, or hourly figure.
+- **Section 3** shows who uses the deployment selected under `PTU deployment`,
+  over the per-minute window (default: the last 24 hours of the selected range).
+  The first row is the measured deployment total. The other rows are estimates
+  per subscription: average PTU, peak per-minute PTU, `Deployment PTUs`,
+  `Peak % of capacity`, and `Share of usage %`. The chart stacks each
+  subscription's estimated PTUs per minute, and `Unused capacity` fills the
+  rest, so the top of the stack equals the deployment's PTUs.
+- **Section 4** compares peaks with billed PTUs. In `Default billed PTUs (every
+  client)`, enter the PTUs each client purchased (for example `50`). Use
+  `Billed PTU overrides per APIM subscription` for exceptions, as
+  comma-separated `subscription=PTUs` pairs (for example `sub-a=100, sub-b=25`),
+  where the name is the APIM subscription name shown in the table. The table
+  shows peak % of billed, minutes and % of minutes over billed, headroom
+  (billed - peak), and a status: `Over` when the peak exceeds billed, `OK` when
+  it is at least the `'Under' below` % of billed (default 50), `Under`
+  otherwise, and `n/a` when data is missing. Unavailable values show `n/a`,
+  never 0.
+- Sections 3 and 4 cover the last `Per-minute window (hours)` of the selected
+  range (default 24) to stay within Azure Monitor's query and chart limits (1 MB
+  Log Analytics query payload, 10,000 chart points). To inspect per-minute peaks
+  for an earlier day, set `Time range` at the top to a `Custom` 24-hour window
+  and leave `Per-minute window (hours)` at `24`.
 - To spot-check, open the account's **Monitoring** > **Metrics**, choose
   **Provisioned-managed Utilization V2**, set the time granularity to 1
   minute, aggregation Max, and filter by **ModelDeploymentName**. The
@@ -325,7 +314,7 @@ received.
 
 ## Important when sharing results
 
-- Subscription PTU is an **estimate based on logged token share**, not a
+- Subscription PTU is an estimate based on logged token share, not a
   measurement of that subscription's capacity consumption. Direct or unlogged
   traffic can distort the split.
 - APIM subscription IDs may not be customer names; map them separately if
@@ -334,7 +323,7 @@ received.
   reliably reconstructed. Do not rely on estimates around changes or deleted
   deployments without independent verification.
 - Large dropdowns, grids, and charts have [Azure Workbook limits](https://learn.microsoft.com/azure/azure-monitor/visualize/workbooks-limits).
-  Some subscription series may be grouped as **Other** in a chart; use the table
+  Some subscription series may be grouped as `Other` in a chart; use the table
   for individual results.
 
 Microsoft references: [APIM gateway logging](https://learn.microsoft.com/azure/api-management/api-management-howto-use-azure-monitor#resource-logs),
